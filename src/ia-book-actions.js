@@ -70,7 +70,7 @@ export default class IABookActions extends LitElement {
         type: Function,
         attribute: false,
       },
-      barType: { type: String },
+      barType: { type: String, reflect: true },
       sharedObserver: { attribute: false },
       disableActionGroup: { type: Boolean },
       modal: { Object },
@@ -1205,12 +1205,19 @@ export default class IABookActions extends LitElement {
         display: none;
       }
 
+      /* Loan time readout, for debugging only */
+      timer-countdown {
+        display: none;
+      }
+      :host([show-debug-timer]) timer-countdown {
+        display: block;
+      }
+
       .lending-wrapper {
         width: 100%;
         margin: 0 auto;
-        background: var(--primaryBGColor, #000);
         color: var(--primaryTextColor, #fff);
-        display: inline-flex;
+        display: flex;
         align-items: center;
         justify-content: center;
         flex-wrap: wrap;
