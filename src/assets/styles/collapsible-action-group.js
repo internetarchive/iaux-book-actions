@@ -1,17 +1,15 @@
 import { css } from 'lit';
 
 const whiteColor = css`var(--white, #fff)`;
-const blackColor = css`var(--primaryBGColor, #000)`;
 const dropdownBGColor = css`var(--iaBookActionsDropdownBGColor, #2d2d2d)`;
 
 export default css`
   :host {
     display: inline-flex;
-    height: 3.5rem;
-    padding: 1rem 0;
   }
   .actiongroup {
     display: flex;
+    align-items: center;
     margin-right: 10px;
   }
   .action-buttons {
@@ -20,7 +18,6 @@ export default css`
   }
   .action-buttons .ia-button {
     margin: 0;
-    height: 3.5rem;
     padding: 0 2rem;
   }
   .action-buttons .desktop {
@@ -57,7 +54,7 @@ export default css`
     vertical-align: middle;
   }
   .secondary .ia-button.exit-admin {
-    background-color: ${blackColor};
+    background-color: transparent;
     border: 1px solid ${whiteColor};
   }
 
@@ -75,7 +72,6 @@ export default css`
     transform: translateX(-50%);
   }
   .dropdown-content li {
-    color: ${blackColor};
     list-style: none;
     height: 3rem;
   }

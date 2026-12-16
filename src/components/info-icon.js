@@ -36,10 +36,15 @@ export class InfoIcon extends LitElement {
 
   static get styles() {
     return css`
+      /* The icon's SVG paints a black square behind the white circle (the
+        black shows through as the "i"); clip to the circle so the square's
+        corners don't show on non-black backgrounds. */
       ia-icon-info {
         display: inline-block;
         width: 18px;
-        height: 20px;
+        height: 18px;
+        border-radius: 50%;
+        overflow: hidden;
         vertical-align: middle;
         --iconFillColor: white;
       }
