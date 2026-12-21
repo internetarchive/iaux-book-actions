@@ -13,7 +13,6 @@ const dangerButtonFillColorRGB = css`var(--primaryErrorCTAFillRGB, 229, 28, 38)`
 const dangerButtonBorderColor = css`var(--primaryErrorCTABorder, #d43f3a)`;
 
 const darkButtonFillColor = css`var(--secondaryCTAFill, #333)`;
-const darkButtonFillColorRGB = css`var(--secondaryCTAFillRGB, 51, 51, 51)`; // RBG format of --secondaryCTAFill
 const darkButtonBorderColor = css`var(--primaryCTABorder, #979797)`;
 
 const warningButtonBGColor = css`#ee8950`;
@@ -95,13 +94,14 @@ export default css`
     background-color: ${darkButtonFillColor};
     border-color: ${darkButtonBorderColor};
   }
+  /* Translucent white lightens the button over the bar's dark background */
   .ia-button.dark:hover {
-    background-color: rgba(${darkButtonFillColorRGB}, 0.9);
+    background-color: rgba(255, 255, 255, 0.25);
   }
   .ia-button.dark:focus-visible {
-    background-color: rgba(${darkButtonFillColorRGB}, 0.8);
+    background-color: rgba(255, 255, 255, 0.35);
   }
   .ia-button.dark:active {
-    background-color: rgba(${darkButtonFillColorRGB}, 0.7);
+    background-color: rgba(255, 255, 255, 0.45);
   }
 `;
