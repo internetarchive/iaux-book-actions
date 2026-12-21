@@ -35,7 +35,8 @@ To run a local development server that serves the basic demo located in `index.h
   ia-book-actions {
     --white: #fff;
     --black: #000;
-    --primaryBGColor: var(--black);
+    background: var(--black);
+    padding: 1rem 0;
     --secondaryBGColor: #222;
     --tertiaryBGColor: #333;
     --primaryTextColor:  var(--white);

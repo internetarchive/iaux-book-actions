@@ -1,10 +1,13 @@
 import { html, css, LitElement } from 'lit';
 
+/**
+ * Debug readout of the time left on a loan. Hidden unless the parent
+ * <ia-book-actions> has the `show-debug-timer` attribute.
+ */
 export default class TimerCountdown extends LitElement {
   static get properties() {
     return {
       secondsLeftOnLoan: { type: Number },
-      displayTime: { type: Boolean },
     };
   }
 
@@ -12,7 +15,6 @@ export default class TimerCountdown extends LitElement {
     super();
 
     this.secondsLeftOnLoan = 0;
-    this.displayTime = false;
   }
 
   get minutesLeftOnLoan() {
@@ -47,29 +49,20 @@ export default class TimerCountdown extends LitElement {
   }
 
   render() {
-    const viewClass = this.displayTime ? 'view' : 'hide';
     return html`
-      <button
-        id="timer-counter"
-        class=${viewClass}
-        @click=${() => {
-          this.displayTime = !this.displayTime;
-        }}
-        role="timer"
-      >
+      <div role="timer">
         <span>${this.minutesLeftOnLoan} - </span>
         <span class="second">${Number(this.secondsLeftOnLoan)}</span>
         <span class="sr-only">${this.remainingTime} left</span>
-      </button>
+      </div>
     `;
   }
 
   static get styles() {
     return css`
       :host {
-        right: 0;
-        margin-right: 10px;
-        position: absolute;
+        margin-left: 10px;
+        white-space: nowrap;
       }
 
       .sr-only {
@@ -81,18 +74,6 @@ export default class TimerCountdown extends LitElement {
         padding: 0;
         border: none;
         overflow: hidden;
-      }
-
-      button#timer-counter {
-        cursor: pointer;
-      }
-
-      .hide {
-        opacity: 0;
-      }
-
-      .show {
-        opacity: 1;
       }
     `;
   }
