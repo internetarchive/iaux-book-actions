@@ -24,6 +24,9 @@ export default css`
     background-color: ${whiteColor};
     border-radius: 10px;
   }
+  .action-buttons .desktop.exit-admin {
+    background-color: transparent;
+  }
   .action-buttons .desktop.purchase {
     margin-left: 5px;
   }
