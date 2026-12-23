@@ -86,4 +86,60 @@ describe('<collapsible-action-group>', () => {
     const el = await fixture(container());
     expect(el.returnUrl).to.equal('https://openlibrary.org');
   });
+
+  describe('collapsing in narrow containers', () => {
+    const makeAction = id => ({ id, text: id, className: 'primary' });
+    const primaryActions = [makeAction('browse'), makeAction('borrow')];
+    const secondaryActions = [makeAction('admin'), makeAction('purchase')];
+
+    const getTexts = (el, section) =>
+      [...el.shadowRoot.querySelectorAll(`.${section} .ia-button`)]
+        .filter(button => !button.classList.contains('down-arrow'))
+        .map(button => button.innerText.trim() || button.textContent.trim());
+
+    const createGroup = ({ width, hasAdminAccess = false }) =>
+      fixture(html`<collapsible-action-group
+        .primaryActions=${primaryActions}
+        .secondaryActions=${secondaryActions}
+        .width=${width}
+        ?hasAdminAccess=${hasAdminAccess}
+      ></collapsible-action-group>`);
+
+    it('merges secondary actions into the dropdown', async () => {
+      const el = await createGroup({ width: 500 });
+      expect(getTexts(el, 'primary')).to.deep.equal([
+        'browse',
+        'borrow',
+        'admin',
+        'purchase',
+      ]);
+      expect(getTexts(el, 'secondary')).to.deep.equal([]);
+    });
+
+    it('stays collapsed when the action lists are set again', async () => {
+      const el = await createGroup({ width: 500 });
+      el.primaryActions = [...primaryActions];
+      el.secondaryActions = [...secondaryActions];
+      await el.updateComplete;
+      expect(getTexts(el, 'primary').length).to.equal(4);
+      expect(getTexts(el, 'secondary')).to.deep.equal([]);
+    });
+
+    it('expands again when the container widens', async () => {
+      const el = await createGroup({ width: 500 });
+      el.width = 1000;
+      await el.updateComplete;
+      expect(getTexts(el, 'primary')).to.deep.equal(['browse', 'borrow']);
+      expect(getTexts(el, 'secondary')).to.deep.equal(['admin', 'purchase']);
+    });
+
+    it('keeps admin access first across resizes', async () => {
+      const el = await createGroup({ width: 500, hasAdminAccess: true });
+      const expected = ['admin', 'browse', 'borrow', 'purchase'];
+      expect(getTexts(el, 'primary')).to.deep.equal(expected);
+      el.width = 490;
+      await el.updateComplete;
+      expect(getTexts(el, 'primary')).to.deep.equal(expected);
+    });
+  });
 });

@@ -1931,3 +1931,37 @@ describe('create_token failure on a borrowed loan does not loop (WEBDEV-9595)', 
     expect(window.IALendingIntervals.tokenPoller).to.equal(0);
   });
 });
+
+describe('Action bar layout on page turns', () => {
+  it('keeps the purchase link in the dropdown on narrow screens', async () => {
+    const el = await fixture(html`<ia-book-actions
+      style="width: 500px"
+      .userid=${'@user1'}
+      .identifier=${'page-turn-layout'}
+      .bwbPurchaseUrl=${'https://www.betterworldbooks.com/'}
+      .lendingStatus=${{
+        is_lendable: true,
+        user_has_browsed: true,
+        browsingExpired: false,
+        secondsLeftOnLoan: 3600,
+      }}
+      .startLoanTokenPoller=${() => {}}
+    ></ia-book-actions>`);
+    await aTimeout(200);
+
+    const group = el.shadowRoot.querySelector('collapsible-action-group');
+    const getSections = () =>
+      ['primary', 'secondary'].map(
+        name => !!group.shadowRoot.querySelector(`.${name} .ia-button.purchase`)
+      );
+    expect(getSections()).to.deep.equal([true, false]);
+
+    const checkerSpy = Sinon.spy(el, 'autoLoanRenewChecker');
+    window.dispatchEvent(new Event('BookReader:userAction'));
+    await checkerSpy.firstCall.returnValue;
+    await el.updateComplete;
+    await group.updateComplete;
+
+    expect(getSections()).to.deep.equal([true, false]);
+  });
+});

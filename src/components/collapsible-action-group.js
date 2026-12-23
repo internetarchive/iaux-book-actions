@@ -41,6 +41,8 @@ export class CollapsibleActionGroup extends ActionsHandler {
     this.identifier = '';
     this.primaryActions = [];
     this.secondaryActions = [];
+    this.shownPrimaryActions = [];
+    this.shownSecondaryActions = [];
     this.primaryColor = '';
     this.dropdownState = 'close';
     this.width = 0;
@@ -57,14 +59,11 @@ export class CollapsibleActionGroup extends ActionsHandler {
     this.returnNow = false;
   }
 
-  updated(changed) {
-    if (
-      (changed.has('width') || changed.has('disabled')) &&
-      this.isBelowTabletContainer
-    ) {
-      this.resetActions();
-    }
+  willUpdate() {
+    this.arrangeActions();
+  }
 
+  updated(changed) {
     if (changed.has('autoRenew') && this.autoRenew) {
       this.dispatchLoanEvent('autoRenew', { renewType: this.loanRenewType });
     }
@@ -92,52 +91,34 @@ export class CollapsibleActionGroup extends ActionsHandler {
   }
 
   /**
-   * merge primaryActions and secondaryActions into dropdown
+   * Work out which actions to show where. In narrow containers, the secondary
+   * actions are merged into the primary actions' dropdown.
+   *
+   * primaryActions and secondaryActions belong to the parent, which sets them
+   * again on each of its renders, so they must not be overwritten here.
    */
-  resetActions() {
-    // concat primaryActions and secondaryActions to draw in dropdown list
-    if (this.primaryActions.length) {
-      this.primaryActions = this.primaryActions.concat(this.secondaryActions);
+  arrangeActions() {
+    this.shownPrimaryActions = this.primaryActions;
+    this.shownSecondaryActions = this.secondaryActions;
 
-      this.primaryColor = this.primaryActions[0].className;
+    if (!this.isBelowTabletContainer || !this.primaryActions.length) return;
 
-      if (this.hasAdminAccess) {
-        this.sortActionButtonOrder();
-      }
-
-      // remove secondaryActions
-      this.secondaryActions = [];
-    }
-  }
-
-  /**
-   * re-sort primaryActions action list to show dropdown-only/mobile mode
-   */
-  sortActionButtonOrder() {
-    let fromIndex = 1;
-    const toIndex = 0;
-    if (this.secondaryActions.length === 2) {
-      fromIndex = 2;
-    }
-
-    fromIndex = this.primaryActions.length - fromIndex;
-
-    const element = this.primaryActions[fromIndex];
-    const current = this.primaryActions;
-
-    current.splice(fromIndex, 1);
-    current.splice(toIndex, 0, element);
-
-    this.primaryActions = current;
+    const [firstSecondary, ...otherSecondary] = this.secondaryActions;
+    // For admins, the first secondary action (admin access) leads the list
+    this.shownPrimaryActions =
+      this.hasAdminAccess && firstSecondary
+        ? [firstSecondary, ...this.primaryActions, ...otherSecondary]
+        : [...this.primaryActions, ...this.secondaryActions];
+    this.shownSecondaryActions = [];
   }
 
   render() {
     return html`
       <div
         class="${classMap({
-      actiongroup: true,
-      disabled: this.disabled,
-    })}"
+          actiongroup: true,
+          disabled: this.disabled,
+        })}"
       >
         ${this.getLoaderIcon}
         <section class="action-buttons primary">
@@ -151,14 +132,14 @@ export class CollapsibleActionGroup extends ActionsHandler {
   }
 
   get renderPrimaryActions() {
-    if (this.primaryActions.length === 0) return nothing;
+    if (this.shownPrimaryActions.length === 0) return nothing;
 
     if (this.dropdownState === 'close') {
-      this.primaryColor = this.primaryActions[0].className;
+      this.primaryColor = this.shownPrimaryActions[0].className;
     }
 
     // If its single action, let just not show dropdown list
-    if (this.primaryActions.length === 1) {
+    if (this.shownPrimaryActions.length === 1) {
       return this.initialActionTemplate;
     }
 
@@ -178,9 +159,11 @@ export class CollapsibleActionGroup extends ActionsHandler {
   }
 
   get renderSecondaryActions() {
-    if (!this.secondaryActions.length) return nothing;
+    if (!this.shownSecondaryActions.length) return nothing;
 
-    return this.secondaryActions.map(action => this.renderActionButton(action));
+    return this.shownSecondaryActions.map(action =>
+      this.renderActionButton(action)
+    );
   }
 
   /**
@@ -196,12 +179,12 @@ export class CollapsibleActionGroup extends ActionsHandler {
         href="${action.url}"
         target=${action.target}
         @click=${() => {
-        this.clickHandler(
-          action.id,
-          action.analyticsEvent,
-          action?.borrowType
-        );
-      }}
+          this.clickHandler(
+            action.id,
+            action.analyticsEvent,
+            action?.borrowType
+          );
+        }}
       >
         ${action.id === 'purchaseBook' ? purchaseIcon : ''} ${action.text}
         <small>${action.subText}</small>
@@ -259,15 +242,18 @@ export class CollapsibleActionGroup extends ActionsHandler {
    */
   get initialActionTemplate() {
     this.initialButton = false;
-    if (this.primaryActions.length > 1) {
+    if (this.shownPrimaryActions.length > 1) {
       this.initialButton = true;
     }
 
-    return this.renderActionButton(this.primaryActions[0], this.initialButton);
+    return this.renderActionButton(
+      this.shownPrimaryActions[0],
+      this.initialButton
+    );
   }
 
   get getPrimaryItems() {
-    return this.primaryActions
+    return this.shownPrimaryActions
       .slice(1)
       .map(
         action =>
@@ -282,9 +268,9 @@ export class CollapsibleActionGroup extends ActionsHandler {
   get getLoaderIcon() {
     return html`<img
       class="${classMap({
-      actionloader: true,
-      disabled: this.disabled,
-    })}"
+        actionloader: true,
+        disabled: this.disabled,
+      })}"
       alt=""
       src="${this.loaderIcon}"
     />`;
@@ -313,7 +299,7 @@ export class CollapsibleActionGroup extends ActionsHandler {
     if (this.dropdownState === 'open') {
       this.dropdownState = 'close';
       this.dropdownArrow = dropdownClosed;
-      this.primaryColor = this.primaryActions[0].className;
+      this.primaryColor = this.shownPrimaryActions[0].className;
     } else {
       this.dropdownState = 'open';
       this.dropdownArrow = dropdownOpened;
